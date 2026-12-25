@@ -14,7 +14,7 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import software.amazon.awssdk.services.ses.SesClient
 
-@SpringBootTest
+@SpringBootTest(properties = ["aws.ses.outbox.enabled=false"])
 @AutoConfigureMockMvc
 class SendTemplatedMailAction_200OkTest : AbstractE2eTest() {
     @MockkBean

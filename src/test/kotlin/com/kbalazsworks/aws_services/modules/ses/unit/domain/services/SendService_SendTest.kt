@@ -4,9 +4,10 @@ import com.kbalazsworks.AbstractTest
 import com.kbalazsworks.aws_services.modules.ses.domain.services.SendService
 import com.kbalazsworks.aws_services.modules.ses.test_fake_builders.RawMailFakeBuilder
 import com.kbalazsworks.aws_services.modules.ses.test_mock_builders.AmazonSESFactoryMockBuilder
-import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.springframework.boot.test.context.SpringBootTest
 
+@SpringBootTest(properties = ["aws.ses.outbox.enabled=false"])
 class SendService_SendTest : AbstractTest() {
     @Test
     fun `Sending email -- Should send email through AWS SES`() {

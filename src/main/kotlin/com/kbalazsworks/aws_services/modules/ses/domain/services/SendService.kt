@@ -4,11 +4,15 @@ import com.kbalazsworks.aws_services.modules.ses.common.exception.SesSendExcepti
 import software.amazon.awssdk.services.ses.SesClient
 import com.kbalazsworks.aws_services.modules.ses.domain.value_objects.RawMail
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
 import software.amazon.awssdk.services.ses.model.*
 
 @Service
-class SendService(private val sesClient: SesClient) {
+class SendService(
+    private val sesClient: SesClient,
+    private val sesOutboxStoreProvider: ObjectProvider<SesOutboxStore>
+) {
     companion object {
         private const val EMAIL_SOURCE = "krizsan.balazs@gmail.com"
         private val logger = LoggerFactory.getLogger(SendService::class.toString())
@@ -16,6 +20,14 @@ class SendService(private val sesClient: SesClient) {
 
     @Throws(SesSendException::class)
     fun send(email: RawMail) {
+        val outboxStore = sesOutboxStoreProvider.ifAvailable
+        if (outboxStore != null) {
+            outboxStore.store(email)
+            logger.info("AWS SES: Message captured in outbox (no real delivery): ${email.subject}")
+
+            return
+        }
+
         try {
             val request: SendEmailRequest = SendEmailRequest.builder()
                 .destination(Destination.builder().toAddresses(email.to).build())

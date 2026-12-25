@@ -47,6 +47,9 @@ class ApplicationPropertiesService {
     @Value("\${spring.security.oauth2.resourceserver.opaque.introspection-client-secret}")
     var oauth2IntrospectionClientSecret: String? = null
 
+    @Value("\${aws.ses.outbox.enabled}")
+    var awsSesOutboxEnabled: Boolean = false
+
     @Value("\${native.reflection-configuration-generator.enabled}")
     private lateinit var nativeReflectionConfigurationGeneratorEnabledEnabled: String
     val isNativeReflectionConfigurationGeneratorEnabledEnabled: Boolean by lazy {

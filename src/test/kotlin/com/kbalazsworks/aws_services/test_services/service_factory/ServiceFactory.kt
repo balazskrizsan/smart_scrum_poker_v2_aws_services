@@ -3,8 +3,10 @@ package com.kbalazsworks.aws_services.test_services.service_factory
 import com.kbalazsworks.aws_services.modules.ses.domain.factories.AmazonSESFactory
 import com.kbalazsworks.aws_services.modules.ses.domain.services.MustacheTemplateService
 import com.kbalazsworks.aws_services.modules.ses.domain.services.SendService
+import com.kbalazsworks.aws_services.modules.ses.domain.services.SesOutboxStore
 import com.kbalazsworks.aws_services.modules.ses.domain.services.TemplatedMailService
 import org.slf4j.LoggerFactory
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.core.io.ResourceLoader
 import org.springframework.stereotype.Service
 import software.amazon.awssdk.services.ses.SesClient
@@ -22,6 +24,7 @@ class ServiceFactory(
     private val resourceLoader: ResourceLoader,
     private val amazonSESFactory: AmazonSESFactory,
     private val sesClient: SesClient,
+    private val sesOutboxStoreProvider: ObjectProvider<SesOutboxStore>,
 ) {
     companion object {
         private val logger = LoggerFactory.getLogger(ServiceFactory::class.java)

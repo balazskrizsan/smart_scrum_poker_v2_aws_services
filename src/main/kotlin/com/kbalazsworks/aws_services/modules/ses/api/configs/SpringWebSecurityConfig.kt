@@ -29,7 +29,11 @@ class SpringWebSecurityConfig {
     @Bean
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         return http
-            .authorizeHttpRequests { authz -> authz.anyRequest().authenticated() }
+            .authorizeHttpRequests { authz ->
+                authz
+                    .requestMatchers("/api/v1/outbox/**").permitAll()
+                    .anyRequest().authenticated()
+            }
             .exceptionHandling { e -> e.authenticationEntryPoint(loggingAuthenticationEntry401Point()) }
             .oauth2ResourceServer { oauth2 ->
                 oauth2
