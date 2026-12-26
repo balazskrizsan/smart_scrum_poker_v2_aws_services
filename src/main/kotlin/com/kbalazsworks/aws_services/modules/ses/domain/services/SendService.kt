@@ -1,17 +1,18 @@
 package com.kbalazsworks.aws_services.modules.ses.domain.services
 
+import com.kbalazsworks.aws_services.common.services.ApplicationPropertiesService
 import com.kbalazsworks.aws_services.modules.ses.common.exception.SesSendException
-import software.amazon.awssdk.services.ses.SesClient
 import com.kbalazsworks.aws_services.modules.ses.domain.value_objects.RawMail
 import org.slf4j.LoggerFactory
-import org.springframework.beans.factory.ObjectProvider
 import org.springframework.stereotype.Service
+import software.amazon.awssdk.services.ses.SesClient
 import software.amazon.awssdk.services.ses.model.*
 
 @Service
 class SendService(
     private val sesClient: SesClient,
-    private val sesOutboxStoreProvider: ObjectProvider<SesOutboxStore>
+    private val sesOutboxStore: SesOutboxStore,
+    private val applicationPropertiesService: ApplicationPropertiesService
 ) {
     companion object {
         private const val EMAIL_SOURCE = "krizsan.balazs@gmail.com"
@@ -20,9 +21,11 @@ class SendService(
 
     @Throws(SesSendException::class)
     fun send(email: RawMail) {
-        val outboxStore = sesOutboxStoreProvider.ifAvailable
-        if (outboxStore != null) {
-            outboxStore.store(email)
+        // Runtime flag, not a conditional bean: in GraalVM native images bean
+        // conditions are frozen at build time, so a runtime env var could never
+        // enable the outbox there.
+        if (applicationPropertiesService.awsSesOutboxEnabled) {
+            sesOutboxStore.store(email)
             logger.info("AWS SES: Message captured in outbox (no real delivery): ${email.subject}")
 
             return

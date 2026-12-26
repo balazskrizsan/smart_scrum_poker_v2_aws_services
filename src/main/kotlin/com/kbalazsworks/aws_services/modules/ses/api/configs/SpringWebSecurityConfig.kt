@@ -6,6 +6,7 @@ import org.slf4j.LoggerFactory
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
+import org.springframework.core.annotation.Order
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.core.AuthenticationException
 import org.springframework.security.web.AuthenticationEntryPoint
@@ -26,14 +27,27 @@ class SpringWebSecurityConfig {
         private val logger = LoggerFactory.getLogger(SpringWebSecurityConfig::class.java)
     }
 
+    /**
+     * Public chain for the e2e SES outbox. Runs before the protected chain, so
+     * the permitAll decision never passes through the opaque-token resource
+     * server config — in the GraalVM native image the single-chain variant
+     * proved unreliable (401 despite the matching permitAll rule).
+     */
     @Bean
+    @Order(0)
+    fun outboxFilterChain(http: HttpSecurity): SecurityFilterChain {
+        return http
+            .securityMatcher("/api/v1/outbox/**")
+            .authorizeHttpRequests { authz -> authz.anyRequest().permitAll() }
+            .csrf { csrf -> csrf.disable() }
+            .build()
+    }
+
+    @Bean
+    @Order(1)
     fun filterChain(http: HttpSecurity): SecurityFilterChain {
         return http
-            .authorizeHttpRequests { authz ->
-                authz
-                    .requestMatchers("/api/v1/outbox/**").permitAll()
-                    .anyRequest().authenticated()
-            }
+            .authorizeHttpRequests { authz -> authz.anyRequest().authenticated() }
             .exceptionHandling { e -> e.authenticationEntryPoint(loggingAuthenticationEntry401Point()) }
             .oauth2ResourceServer { oauth2 ->
                 oauth2

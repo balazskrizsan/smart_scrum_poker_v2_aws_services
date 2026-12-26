@@ -1,6 +1,7 @@
 package com.kbalazsworks.aws_services.modules.ses.unit.domain.services
 
 import com.kbalazsworks.AbstractTest
+import com.kbalazsworks.aws_services.common.services.ApplicationPropertiesService
 import com.kbalazsworks.aws_services.modules.ses.domain.services.SendService
 import com.kbalazsworks.aws_services.modules.ses.domain.services.SesOutboxStore
 import com.kbalazsworks.aws_services.modules.ses.test_fake_builders.RawMailFakeBuilder
@@ -9,7 +10,6 @@ import io.mockk.every
 import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.Test
-import org.springframework.beans.factory.ObjectProvider
 import software.amazon.awssdk.services.ses.SesClient
 import software.amazon.awssdk.services.ses.model.SendEmailRequest
 
@@ -20,13 +20,13 @@ class SendService_SendOutboxTest : AbstractTest() {
         val testedMail = RawMailFakeBuilder().build()
 
         val sesOutboxStoreMock = mockk<SesOutboxStore>(relaxed = true)
-        val outboxProviderMock = mockk<ObjectProvider<SesOutboxStore>>()
-        every { outboxProviderMock.ifAvailable } returns sesOutboxStoreMock
+        val applicationPropertiesServiceMock = mockk<ApplicationPropertiesService>()
+        every { applicationPropertiesServiceMock.awsSesOutboxEnabled } returns true
 
         val sesClientMock = mockk<SesClient>(relaxed = true)
 
         // Act
-        val mocks = listOf(sesClientMock, outboxProviderMock)
+        val mocks = listOf(sesClientMock, sesOutboxStoreMock, applicationPropertiesServiceMock)
         createInstance(SendService::class.java, mocks).send(testedMail)
 
         // Assert
@@ -45,11 +45,11 @@ class SendService_SendOutboxTest : AbstractTest() {
             .verifySendEmail(expectedMail)
         val sesClientMock = amazonSESFactoryMockBuilder.buildSesClient()
 
-        val outboxProviderMock = mockk<ObjectProvider<SesOutboxStore>>()
-        every { outboxProviderMock.ifAvailable } returns null
+        val applicationPropertiesServiceMock = mockk<ApplicationPropertiesService>()
+        every { applicationPropertiesServiceMock.awsSesOutboxEnabled } returns false
 
         // Act
-        val mocks = listOf(sesClientMock, outboxProviderMock)
+        val mocks = listOf(sesClientMock, applicationPropertiesServiceMock)
         createInstance(SendService::class.java, mocks).send(testedMail)
 
         // Assert
