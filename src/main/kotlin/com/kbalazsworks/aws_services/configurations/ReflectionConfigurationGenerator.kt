@@ -30,14 +30,14 @@ class ReflectionConfigurationGenerator(private val ap: ApplicationPropertiesServ
 
         RuntimeHintsReflectionGenerator(MustacheService(), FileService())
             .generate(
-                "src/main/kotlin/com/kbalazsworks/elastic_fetcher_api/ReflectionConfiguration.kt",
-                listOf(
-                ),
+                "src/main/kotlin/com/kbalazsworks/aws_services/ReflectionConfiguration.kt",
+                listOf(),
                 listOf(
                     ResponseEntity::class.java,
                     LoggerContext::class.java,
                     ContextAwareBase::class.java,
-                )
+                ),
+                listOf("templates/*")
             )
     }
 }

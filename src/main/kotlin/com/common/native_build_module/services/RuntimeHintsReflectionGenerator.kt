@@ -16,9 +16,17 @@ class RuntimeHintsReflectionGenerator(
 ) {
 
     @Throws(IOException::class, RuntimeHintsReflection::class)
-    fun generate(destinationFile: String, packageNames: List<String>, classes: List<Class<*>>) {
+    fun generate(
+        destinationFile: String,
+        packageNames: List<String>,
+        classes: List<Class<*>>,
+        resourcesPattern: List<String>
+    ) {
         val newCode = mustacheService
-            .execute(TEMPLATE, ReflectionClassList(getClassNamesInPackages(packageNames, classes)))
+            .execute(
+                TEMPLATE,
+                ReflectionClassList(getClassNamesInPackages(packageNames, classes), resourcesPattern)
+            )
 
         val oldCode = fileService.readString(destinationFile)
 
